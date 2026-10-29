@@ -3,6 +3,19 @@
 Gateway firmware — user-facing changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The firmware itself is proprietary; this file documents what each update brings.
 
+## [3.6.6]
+
+- Security: the gateway never shows a saved Wi-Fi password again, neither in access-point mode, nor on the local network, nor remotely (asked by a customer whose enterprise Wi-Fi uses personal accounts).
+- The field stays empty with dots meaning a password exists; empty on save means kept as long as the network does not change; the eye only reveals what you type; a cross clears the saved password (open network); the Test this network button tests with the saved password when the field is empty.
+- The backup file with secrets warns before downloading and carries an explicit name.
+- Configuration page: an optional field left empty is now cleared on save (second network server, NTP server, statistics period, enterprise Wi-Fi username); before, it silently kept its previous value.
+- Configuration access point: one device at a time, a slot freed within 30 s.
+- LoRaWAN server page: a sensor's decoder dropdown no longer closes by itself on every refresh.
+- A link at the bottom of the pages lets you report a problem or suggest an improvement.
+- Remote update: no more reboot loop when the gateway lives on its backup Wi-Fi and receives an update order (at most two reboots per version, then an in-place install).
+- Wi-Fi: the gateway boots on the last network that gave it an address (backup network included) instead of waiting 3 minutes on an absent main network; wifi swap command (console and supervision) exchanges the main and backup networks.
+- Data counters: the lifetime total is saved before every intended reboot; update downloads are now counted (they were lost at the following reboot).
+
 ## [3.6.5]
 
 - LoRaWAN server page: every action now answers.
