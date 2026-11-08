@@ -3,6 +3,11 @@
 Gateway firmware — user-facing changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The firmware itself is proprietary; this file documents what each update brings.
 
+## [3.6.7]
+
+- Decoders: added the Watteco Ventil'O (differential pressure, temperature, S0 input; standard reports and Batch frames) and the Dragino LDDS20, LDDS45 and LDDS75, now listed under their own names.
+- English interface: texts left in French are now translated (Identify and padlock tooltips, System section, gauges, units, backup alerts, update errors, confirmation page after Apply, title and banner of the LoRaWAN server page, integration test button and Status column messages).
+
 ## [3.6.6]
 
 - Security: the gateway never shows a saved Wi-Fi password again, neither in access-point mode, nor on the local network, nor remotely (asked by a customer whose enterprise Wi-Fi uses personal accounts).
