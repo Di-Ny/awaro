@@ -3,6 +3,12 @@
 Gateway firmware — user-facing changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The firmware itself is proprietary; this file documents what each update brings.
 
+## [3.6.8]
+
+- Update from the web page: the waiting screen now shows the download progress as a percentage, and the elapsed time while the gateway does not answer (elapsed time only in remote access), visible from the next update on since the screen is shown by the version already installed.
+- ThingsBoard: when two ThingsBoard integrations are active, the second one now also receives the gateway health (memory, uptime, received packets, temperature, data usage, update status, cause of the last reboot); until now it only got the attributes.
+- Decoders: added the Dragino LHT65 (older model), separate from the LHT65N: its frames without an external probe (7 bytes) are decoded (battery, temperature, humidity), and an unplugged probe is reported without a false value.
+
 ## [3.6.7]
 
 - Decoders: added the Watteco Ventil'O (differential pressure, temperature, S0 input; standard reports and Batch frames) and the Dragino LDDS20, LDDS45 and LDDS75, now listed under their own names.
