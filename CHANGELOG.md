@@ -3,6 +3,13 @@
 Gateway firmware — user-facing changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The firmware itself is proprietary; this file documents what each update brings.
 
+## [3.6.9]
+
+- Wi-Fi setup: the main Wi-Fi network can now be erased from the page, by emptying the SSID field and confirming; the gateway forgets this network and its password, and starts on its Awaro access point (page at http://192.168.4.1) until a new network is saved.
+- After Apply, the restart page keeps the chosen language and points to http://192.168.4.1 when the gateway comes back on its access point.
+- Enterprise Wi-Fi (802.1X): the saved password no longer has to be typed again for the same network.
+- LNS page in English: the Report a problem link and the Close button are now translated.
+
 ## [3.6.8]
 
 - Update from the web page: the waiting screen now shows the download progress as a percentage, and the elapsed time while the gateway does not answer (elapsed time only in remote access), visible from the next update on since the screen is shown by the version already installed.
