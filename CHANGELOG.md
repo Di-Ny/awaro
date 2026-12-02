@@ -3,6 +3,16 @@
 Gateway firmware — user-facing changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The firmware itself is proprietary; this file documents what each update brings.
 
+## [3.6.10]
+
+- RST button (single button on the Awaro LT): the action now depends on how long the button is held and happens on release, with light feedback always visible while holding: 0.5 to 3 s restarts the gateway, 3 to 6 s restarts it on its Awaro access point, 6 to 10 s runs the LEDs in sequence and releasing cancels, 10 to 30 s restores the factory settings, beyond 30 s the press is ignored.
+- Access point: when chosen on the page (At startup), it is kept at every startup, even after a power cut; when opened with the button, it lasts one startup only and the gateway returns to its Wi-Fi after 10 minutes without using the page.
+- Wi-Fi setup: as soon as a main Wi-Fi network is entered, the At startup choice switches by itself to joining that network.
+- Test this network now works from the Awaro access point, and the LoRaWAN server test reuses the saved Wi-Fi password and tells when the gateway is not connected yet.
+- After Apply, the page shows which Wi-Fi to connect your device to, then opens the new address of the gateway by itself, or asks you to refresh the page when the address does not change.
+- The Network server section is now called LoRaWAN network server.
+- Awaro Pro: a long press on the second button while on the access point no longer restarts the gateway.
+
 ## [3.6.9]
 
 - Wi-Fi setup: the main Wi-Fi network can now be erased from the page, by emptying the SSID field and confirming; the gateway forgets this network and its password, and starts on its Awaro access point (page at http://192.168.4.1) until a new network is saved.
