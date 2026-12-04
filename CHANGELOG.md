@@ -3,6 +3,10 @@
 Gateway firmware — user-facing changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The firmware itself is proprietary; this file documents what each update brings.
 
+## [3.6.11]
+
+- Stability: large data exchanges no longer drop the gateway connection.
+
 ## [3.6.10]
 
 - RST button (single button on the Awaro LT): the action now depends on how long the button is held and happens on release, with light feedback always visible while holding: 0.5 to 3 s restarts the gateway, 3 to 6 s restarts it on its Awaro access point, 6 to 10 s runs the LEDs in sequence and releasing cancels, 10 to 30 s restores the factory settings, beyond 30 s the press is ignored.
