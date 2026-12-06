@@ -11,6 +11,13 @@ du nom de fichier :
 | **Descriptions** | `description-` | Comment la box fonctionne, pour choisir la bonne installation. |
 | **SAV** | `sav-` | Un symptôme, son diagnostic et sa solution. |
 
+## Référence de l'API (en anglais)
+
+[API reference](en/api-reference.md) : tout ce qu'un programme, un script ou une IA
+peut faire avec la box. Trouver la box, déclarer un capteur à partir de son étiquette
+ou de son QR code, choisir un décodeur, brancher une intégration, envoyer une commande,
+sauvegarder, mettre à jour. API HTTP, flux USB, MQTT, Home Assistant, ThingsBoard.
+
 ## Tutos
 
 | Tuto | Ce que vous obtenez à la fin |
