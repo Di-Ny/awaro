@@ -150,3 +150,35 @@ The bridge implementation lives in the open-source
 [lorawan2mqtt](https://github.com/lorawan2mqtt/lorawan2mqtt) project, installed as a
 dependency. The full API is documented in the
 [Awaro API reference](https://github.com/Di-Ny/awaro/blob/main/docs/en/api-reference.md).
+
+## For programs (0.4.0)
+
+For a program that keeps a box connected (a Home Assistant integration is being built on these modules):
+
+```python
+import asyncio
+from awaro.aio import AsyncUsbLink, AwaroApi
+
+async def main():
+    link = AsyncUsbLink("/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_AA:BB:CC:DD:EE:FF-if00",
+                        serial_number="AA:BB:CC:DD:EE:FF",
+                        on_event=print)                 # every @LNS frame, in the loop
+    await link.start(wait=5)
+    api = AwaroApi.usb(link)                            # or AwaroApi.http("192.0.2.10")
+    print((await api.status())["sys"]["fw"])
+    res = await api.downlink("AABBCCDDEEFF0011", 2, "0100")
+    print(res.ok, res.code, res.reason)                 # the box's verdict
+    await link.stop()
+
+asyncio.run(main())
+```
+
+- `awaro.link.UsbLink` holds the port: one reader thread for the event stream and the
+  answers, one request at a time, the request in flight failed at once when the port
+  goes away, the port opened again (found by its USB serial number when renamed), a
+  port held by another program reported as `busy`.
+- `awaro.aio.AwaroApi` checks the verdict of each action (or the returned lists on
+  firmware without verdicts) and returns `Result(ok, code, reason, state)`.
+- `awaro.events` turns a stream line, a webhook body or a `packets[]` entry into one
+  `Uplink` shape, with the sensor identity rule (DevEUI, DevAddr for ABP) and the unit to
+  device class table of the firmware.

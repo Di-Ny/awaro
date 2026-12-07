@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "awaro"
-version = "0.3.0"
+version = "0.4.0"
 description = "Companion CLI of the Awaro LoRaWAN gateway (awaro.fr): find boxes on the network or USB, declare sensors from their QR code, decoders, downlinks, integrations, Wi-Fi, backup and update, with JSON output for scripts and AI agents."
 readme = "README.md"
 license = "MIT"

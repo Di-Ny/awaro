@@ -3,6 +3,33 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The gateway firmware
 has its own changelog at the root of this repository.
 
+## [0.4.0] - 2026-12-07
+
+Library for programs that keep a box connected (a Home Assistant integration is
+being built on it). The command line is unchanged.
+
+### Added
+- `awaro.link.UsbLink`: holds the USB port of a box. One reader thread receives the
+  `@LNS` event stream continuously and, on the same connection, the answers of USB API
+  requests (sent one at a time, matched by their id, retried when the box answers
+  `429`). When the port goes away (reboot, cable pulled) the request in flight fails at
+  once, and the port is opened again, by its name or, when the system renamed it, by
+  the USB serial number of the box. A port held by another program (the lorawan2mqtt
+  service) is reported as `busy` and retried. `probe()` and `info()` tell a firmware
+  with the USB API from a stream-only one.
+- `awaro.link.inspect_port()`: what answers on a port (USB API, stream only, nothing),
+  with the MAC address of the box; `port_is_esp32_native()`, `port_serial_number()`,
+  `find_port()`, `normalize_mac()`.
+- `awaro.aio`: `AsyncUsbLink` (the link driven from asyncio: events and state changes
+  handed to the event loop, requests awaited) and `AwaroApi` (status, configuration,
+  LoRaWAN server state, add an OTAA sensor, delete it, change its decoder, downlink,
+  integrations, decoder test, identify, reboot), over HTTP or USB, with the verdict of
+  each action checked, or the returned lists on firmware without verdicts.
+- `awaro.events`: one `Uplink` shape for the USB stream, the webhook body and the
+  `packets[]` of `/lns/api`, the sensor identity rule of firmware 3.7.0 (DevEUI, or
+  DevAddr for an ABP sensor) and the unit to Home Assistant device class table of the
+  firmware.
+
 ## [0.3.0] - unreleased
 
 ### Added
