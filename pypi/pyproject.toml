@@ -2,27 +2,31 @@
 # in the lorawan2mqtt USB bridge and exposes it as the `awaro` command
 # ("dongle" mode: gateway on USB -> MQTT + Home Assistant discovery).
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "awaro"
-version = "0.2.1"
-description = "Companion CLI of the Awaro LoRaWAN gateway (awaro.fr): discover gateways, health status, live decoded frames, USB-to-MQTT/Home Assistant bridge."
+version = "0.3.0"
+description = "Companion CLI of the Awaro LoRaWAN gateway (awaro.fr): find boxes on the network or USB, declare sensors from their QR code, decoders, downlinks, integrations, Wi-Fi, backup and update, with JSON output for scripts and AI agents."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.9"
 maintainers = [{ name = "Awaro" }]
 keywords = ["lorawan", "awaro", "gateway", "mqtt", "home-assistant"]
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Topic :: Home Automation",
 ]
 dependencies = [
-    "lorawan2mqtt>=0.0.2",
+    # 0.0.3: the bridge no longer restarts the box when it opens the port (Linux)
+    "lorawan2mqtt>=0.0.3",
+    "pyserial>=3.4",
 ]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
 
 [project.scripts]
 awaro = "awaro.cli:main"
@@ -34,3 +38,7 @@ Repository = "https://github.com/Di-Ny/awaro"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
