@@ -41,7 +41,7 @@ License: [MIT](../../LICENSE.md).
 6. [HTTP: box configuration](#6-http-box-configuration)
 7. [HTTP: backup and restore](#7-http-backup-and-restore)
 8. [HTTP: firmware update](#8-http-firmware-update)
-9. [USB serial: stream, USB API, bridge, console](#9-usb-serial)
+9. [USB serial: stream, USB API, bridge, Home Assistant integration, console](#9-usb-serial)
 10. [Integrations: what the box sends](#10-integrations-what-the-box-sends)
 11. [Downlinks from MQTT and ThingsBoard](#11-downlinks-from-mqtt-and-thingsboard)
 12. [Decoders](#12-decoders)
@@ -525,8 +525,9 @@ with pyserial: set `rts = False` and `dtr = False` before `open()`). On Linux an
 macOS, lower RTS before DTR: DTR low while RTS is still high is the reset state of
 the ESP32, and on a bench an Awaro LT restarted at each opening with the former order
 (`awaro` before 0.3.0, lorawan2mqtt bridge before 0.0.3). Only one program can hold
-the port: the bridge and `awaro` 0.3.0 lock it, so stop the bridge (or close
-`awaro log`, a serial monitor) before another program opens it, or use the network.
+the port: the bridge, the Awaro integration for Home Assistant and `awaro` 0.3.0 lock
+it, so stop the program that holds it (or close `awaro log`, a serial monitor) before
+another program opens it, or use the network.
 
 ### The `@LNS` stream
 
@@ -567,6 +568,8 @@ preview; broker password through `LORAWAN2MQTT_MQTT_PASS` or `--mqtt-pass-file`,
 the command line), and `awaro log --port <port>` prints the frames in readable form.
 Next to Home Assistant, the bridge runs as a systemd service (Home Assistant Container or
 Core) or as an add-on (Home Assistant OS, preview): see the lorawan2mqtt repository.
+For Home Assistant itself, the Awaro integration (below) reads the box without a broker
+or a bridge; the bridge remains the way for Domoticz, Node-RED and other tools.
 
 ### The USB API (firmware 3.7.0 and later)
 
@@ -641,9 +644,13 @@ After a `500`, or a `503` for memory or size, the action may have run: read the 
 again (`GET`) before repeating it.
 
 `POST /resp`, `POST /reboot` and `GET /fw?action=install&v=` restart the box after
-answering (the `@API` line is sent first). The USB port then disappears and comes back,
-possibly under another name (`/dev/ttyACM1`, another `COM` number): look for the box
-again.
+answering (the `@API` line is sent first). On an Awaro LT a software restart keeps the
+USB port: the host keeps the same port open under the same name, the box goes silent,
+then its start-up lines and the `@LNS` stream come back. To know that it restarted,
+read `sys.uptime` (`GET /status`): it starts again from 0. On other boards, assume
+that the port may disappear and come back, possibly under another name
+(`/dev/ttyACM1`, another `COM` number): then look for the box again. A power cut or a
+pulled cable always closes the port.
 
 Routes allowed over USB: `GET /status` (`sys.usbapi` is `1`), `GET /lns/api` with every
 action except `matter_qr` (an image) and `history` with `fmt=csv` (use `fmt=json`, the
@@ -663,8 +670,9 @@ within 2 s is an Awaro with the USB API. No `@API` line: the firmware is older t
 The `@LNS` lines keep flowing between answers. From 3.7.0 they never carry invalid
 JSON: a decoded value that is NaN or infinite comes out as `null`.
 
-`awaro <command> <port>` (CLI 0.3.0) uses the USB API and finds the port again by its
-USB serial number after a restart: `awaro status /dev/ttyACM0`,
+`awaro <command> <port>` (CLI 0.3.0) uses the USB API, waits for a restart by
+`sys.uptime`, and finds the port again by its USB serial number if it comes back under
+another name: `awaro status /dev/ttyACM0`,
 `awaro wifi COM7 --ssid MyWifi --password - --wait`, `awaro lns /dev/ttyACM0 add ...`.
 
 ### Through a lorawan2mqtt bridge (bridge 0.0.3 and later, firmware 3.7.0 and later)
@@ -691,6 +699,32 @@ frames: no need to stop it.
 - CLI 0.3.0: give the box as `mqtt://[user@]broker[:port]`, with the broker password in
   `AWARO_MQTT_PASS` or the file named by `AWARO_MQTT_PASS_FILE`:
   `AWARO_MQTT_PASS=... awaro lns mqtt://user@127.0.0.1:1883 sensors`.
+
+### The Awaro integration for Home Assistant
+
+An integration for Home Assistant 2026.2 and later, installable through HACS as a
+custom repository: `https://github.com/Di-Ny/awaro-homeassistant` (type Integration).
+It reads the box directly: no broker, no bridge. One entry per box, by USB or by the
+network.
+
+- **USB**: the box plugged into the Home Assistant machine is discovered on its ESP32
+  native port (`303A:1001`, Awaro Pro and LT; older boards with a USB-serial chip:
+  network). The integration holds the port (only one program can: stop the bridge
+  first) and reads the `@LNS` stream; with firmware 3.7.0 and later it also uses the
+  USB API to declare a sensor, change its decoder, remove it and send downlinks. With
+  firmware 3.6.x over USB: measurements only.
+- **Network**: the integration creates on the box a webhook integration named
+  **Home Assistant** (one of the 5 slots, with a bearer token) through which the box
+  pushes each frame. It removes it when the entry is deleted: do not delete it on the
+  box. When the box cannot reach Home Assistant (plain `http`, the local network
+  address set in Home Assistant), the integration reads the recent packets of
+  `GET /lns/api` every 30 s instead.
+- In Home Assistant: one device per sensor (named by its DevEUI, or its DevAddr for
+  ABP), one entity per decoded value, diagnostics (RSSI, SNR, SF, last seen, join
+  status), the action `awaro.send_downlink` (returns the verdict of the box, `dlrc`).
+  The AppKey typed in Home Assistant goes to the box only.
+- Do not use it together with the `ha` integration (section 10) or the bridge for the
+  same box: the sensors would show twice.
 
 ### Commands
 
@@ -771,6 +805,7 @@ cannot answer with a downlink.
 ### Home Assistant and Domoticz (`ha`)
 
 MQTT discovery: sensors appear without any configuration on the Home Assistant side.
+For Home Assistant, the Awaro integration (section 9) is the alternative without a broker.
 
 - Discovery, retained: `homeassistant/sensor/awaro_<DevEUI>/<field>/config`
 

@@ -1,6 +1,6 @@
 # Awaro LoRaWAN gateway — reference for AI assistants
 
-Firmware 3.6.x and 3.7.x (read `sys.fw`). USB control: firmware 3.7.0+, `awaro` CLI 0.3.0+, lorawan2mqtt bridge 0.0.3+. Updated 2026-12-07.
+Firmware 3.6.x and 3.7.x (read `sys.fw`). USB control: firmware 3.7.0+, `awaro` CLI 0.3.0+, lorawan2mqtt bridge 0.0.3+. Awaro integration for Home Assistant: 0.1.0+. Updated 2026-12-08.
 Docs for people: https://awaro.fr/docs/ — Full API reference: https://github.com/Di-Ny/awaro/blob/main/docs/en/api-reference.md — Support: https://furgo.fr/contact/
 
 For AI assistants that guide a user who does the clicks (**guided mode**) and agents that act on the user's computer with the `awaro` tool (**agent mode**).
@@ -9,6 +9,7 @@ For AI assistants that guide a user who does the clicks (**guided mode**) and ag
 
 1. First ask what the user wants to achieve and what they already have. Then recommend ONE route (section 2) in one sentence.
 2. Read the state before changing anything: `sys.fw`, `sys.usbapi`, product, Wi-Fi, LoRaWAN mode, sensors, integrations. Guided: the user reads the page (section 5) or pastes the prompt of the box's AI button (3.7.0+). Agent: `awaro status <box> --json`, `awaro lns <box> --json`.
+   The box may be plugged by USB into the user's computer. Agent: `awaro find --json` also probes the USB ports (ESP32 native ports only, section 12); a box answering there with `sys.usbapi` = 1 can be driven over USB. Guided: ask whether the box is plugged by USB into a computer, and which one (the Home Assistant machine?). How USB works: [API reference, section 9](https://github.com/Di-Ny/awaro/blob/main/docs/en/api-reference.md#9-usb-serial).
 3. Guided: one step at a time: what to click or type, what the user should see; wait. With a screenshot, say exactly what to click next.
 4. Before any change, list every change (agent: the exact commands), secrets masked, and wait for an explicit OK.
 5. Never, unless the user asked for exactly that: delete a sensor, an integration or a decode table; clear a list; change or forget the Wi-Fi; switch the LoRaWAN mode or the external server; reboot; update or reinstall the firmware; restore a backup; factory reset; send a downlink. Before erasing, offer a backup (section 10) and say what will be lost.
@@ -32,23 +33,24 @@ For AI assistants that guide a user who does the clicks (**guided mode**) and ag
 
 ## 2. Choosing the route
 
-Ask, a few at a time: where should the measurements go? Wi-Fi where the box will live, only USB to a computer, or 4G? Which sensors, keys at hand (label, card, QR)? Already on TTN or ChirpStack?
+Ask, a few at a time: where should the measurements go? Wi-Fi where the box will live, only USB to a computer, or 4G? Is the box plugged by USB into a computer, and which one (the Home Assistant machine?)? Which sensors, keys at hand (label, card, QR)? Already on TTN or ChirpStack?
 
 | The user wants | Route | Needs |
 |---|---|---|
-| Home Assistant, box on Wi-Fi | **R1** MQTT Auto Discovery (proven) | broker (Mosquitto add-on), HA MQTT integration |
-| Home Assistant, box on USB to the HA machine, no Wi-Fi | **R2** USB dongle (early preview) | bridge 0.0.3+; Home Assistant Container/Core: service |
+| Home Assistant on the machine the box is plugged into (USB) | **R2** Awaro integration for Home Assistant (recommended) | HACS custom repository; managing sensors over USB: firmware 3.7.0+ |
+| Home Assistant, box on Wi-Fi | **R1** MQTT Auto Discovery (proven; a broker already runs), or **R2** over the network (no broker to install) | R1: broker (Mosquitto app), HA MQTT integration; R2: HACS custom repository |
 | Domoticz, openHAB | **R1** + their MQTT discovery client | broker |
 | Jeedom | **R4** + a Jeedom MQTT plugin (no tested recipe: say so) | broker |
 | ThingsBoard, FurgoSuperviseur | **R3** | gateway device + access token |
 | MQTT broker, Node-RED, scripts | **R4** | broker |
+| Domoticz, Node-RED or another tool, box on USB to its machine | **R8** lorawan2mqtt bridge (early preview) | bridge 0.0.3+, broker |
 | Web service (n8n, TagoIO, own API) | **R5** webhook | URL, token |
 | TTN, ChirpStack, gateways sharing sensors | **R7** external server or hybrid | account, Gateway ID |
 | Own program on the computer the box is plugged into | `awaro log --port <port> --json` | 3.4.0+, CLI 0.3.0+ |
 | Not sure, smart home | **R1** | |
 | Apple Home, Google Home (Matter) | **R6**, an option in development: offer R1 first | a box with the Matter bridge |
 
-R1 to R6 need mode `local` (section 7). 4G site (Awaro Pro with 4G, or a Wi-Fi 4G router): built-in only, history `100` on each sensor, an Internet integration (R3/R4/R5), Stats 3600 s.
+R1 to R6 and R8 need mode `local` (section 7). 4G site (Awaro Pro with 4G, or a Wi-Fi 4G router): built-in only, history `100` on each sensor, an Internet integration (R3/R4/R5), Stats 3600 s.
 
 ## 3. First start
 
@@ -109,19 +111,19 @@ New keys, or the same DevEUI added again, reset the session: the sensor must rej
 **Mode**: built-in only = Built-in on, External off = `awaro lns <box> mode local` + `awaro lns <box> relay off`. Hybrid = both on = `mode local`, `relay on`, external server set (R7). External only = `mode forward`. (`relay` = forwarding of undeclared sensors to the external server.)
 
 **R1 Home Assistant, MQTT Auto Discovery**
-- Needs: a broker, on Home Assistant OS the **Mosquitto broker** add-on ([docs](https://github.com/home-assistant/addons/blob/master/mosquitto/DOCS.md)); the **MQTT** integration ([docs](https://www.home-assistant.io/integrations/mqtt/)); a login for the box (a HA user, Settings > People, allowed to log in, not named `homeassistant` or `addons`; or a Mosquitto login); the HA machine's IP (Settings > System > Network).
+- Needs: a broker, on Home Assistant OS the **Mosquitto broker** app, formerly add-on (Settings > Apps > Install app; [docs](https://github.com/home-assistant/apps/blob/master/mosquitto/DOCS.md)); the **MQTT** integration ([docs](https://www.home-assistant.io/integrations/mqtt/)); a login for the box (a HA user, Settings > People, allowed to log in, not named `homeassistant` or `addons`; or a Mosquitto login); the HA machine's IP (Settings > System > Network).
 - Guided: `/lns` → Integrations → **Auto Discovery MQTT** → Name → Groups empty → Server `<HA IP>:1883` → User, Pass (typed by the user) → **Add** → wait 20 s → **test** → Status green.
 - Agent: `awaro lns <box> hook add ha mqtt://<HA-IP>:1883 --name "Home Assistant" --user <login> --password - < mqtt.txt`: it waits for the broker connection (15 s, `--wait`) and fails if it does not come; then `awaro lns <box> hook test <idx>`.
 - Test: HA > Settings > Devices & services > MQTT: device **Awaro gwXXXXXX** (the box) once connected; each sensor appears under its name at its first uplink (one entity per decoded value + rssi, snr, sf). Or `mosquitto_sub -h <broker> -u <login> -P <pw> -t 'awaro/#' -v`.
 - Notes: entities are `sensor` (door, leak = 0/1); no replay; a sensor deleted on the box stays in HA (delete it there); keep HA's discovery prefix `homeassistant`. Domoticz: hardware **MQTT Auto Discovery Client Gateway** on the same broker.
 
-**R2 Home Assistant over USB (early preview)**
-- How: firmware 3.4.0+ streams decoded frames on USB (`@LNS` lines, on by default in local mode); the lorawan2mqtt bridge (0.0.3+, or `awaro bridge`) turns them into MQTT discovery entities (devices by "Awaro (lorawan2mqtt)", topic `lorawan2mqtt/<DevEUI or DevAddr>/state`). Checked on a bench from the box to the broker, not yet up to the entities: say so.
-- Where: Home Assistant Container or Core: the bridge as a systemd service on the host (https://github.com/lorawan2mqtt/lorawan2mqtt/tree/main/service). Home Assistant OS: an add-on (add https://github.com/lorawan2mqtt/lorawan2mqtt in Settings > Add-ons > Add-on store > Repositories); it has not run on Home Assistant OS yet: say so and offer R1 first.
-- Versions: bridge older than 0.0.3, or `awaro` older than 0.3.0, restart the box each time they open its port on Linux: never use them on USB.
-- Port: `/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_<MAC>-if00` (stable). One program at a time: the running bridge locks it. Do not stop it: with firmware 3.7.0+ talk to the box **through the bridge** (`awaro … mqtt://[user@]broker[:port]`, section 12).
-- Sensors are declared on the box: by the page (Wi-Fi, or its access point from a phone), through the bridge, or over USB with the bridge stopped (`sys.usbapi` = 1).
-- Broker password: file (`--mqtt-pass-file`) or `LORAWAN2MQTT_MQTT_PASS`, never `--mqtt-pass` (visible in the process list). Each step with OK. Never R1 and R2 for the same sensors (duplicates).
+**R2 Home Assistant: the Awaro integration** (recommended when Home Assistant runs on the machine the box is plugged into; a serious alternative to R1 over the network)
+- What: an integration for Home Assistant 2026.2+, installable through HACS as a custom repository: HACS > menu (three dots) > **Custom repositories** > `https://github.com/Di-Ny/awaro-homeassistant`, type **Integration** > download **Awaro** > restart Home Assistant. No broker, no bridge. Bench-tested on Home Assistant Container with an Awaro LT.
+- USB (Awaro Pro, LT: ESP32 native port; older boards: network): plug the box into the Home Assistant machine with a data cable; Settings > Devices & services: card **awaro-XXXXXX (USB)** → **Add** (or Add integration > Awaro > **USB cable**). The integration then holds the port. **Only one program can hold it**: a running lorawan2mqtt bridge must be stopped first (with OK: `sudo systemctl disable --now lorawan2mqtt`, or stop its app), and the devices it created in the MQTT integration deleted (duplicates). Firmware 3.6.x over USB: measurements only (manage the sensors on the box page: Wi-Fi, or its access point from a phone); 3.7.0+: sensors managed from Home Assistant too. Home Assistant Container: mount `/dev` and allow USB serial ports (`c 166:* rmw`), as its README says.
+- Network: box on Wi-Fi; card **awaro-XXXXXX (address)** → **Add** (or Add integration > Awaro > **Network**), then its web password if set. It creates on the box an integration named **Home Assistant** (HTTP webhook, one of the 5 slots) through which the box pushes each message; it goes away with the Awaro entry: never delete it on the box. Box unable to reach Home Assistant: the integration reads the recent messages every 30 s and a repair says why (section 11).
+- In Home Assistant: one device per sensor, one entity per decoded value, diagnostics RSSI, SNR, SF, last seen; Awaro > **Configure** > **Add a LoRaWAN sensor** (DevEUI, JoinEUI, AppKey typed by the user, name, decoder, class; the AppKey goes to the box only), change a decoder, remove a sensor; action `awaro.send_downlink` (answers with the box's verdict); box buttons Identify, Restart.
+- Agent: the setup is done in Home Assistant's interface by the user; installing HACS or the integration is a change on their machine (rule 10). Without HACS, with OK: copy `custom_components/awaro` of that repository into Home Assistant's configuration folder, then restart Home Assistant. Check from the box: over the network `awaro lns <box> hooks` shows **Home Assistant** with `state` 1. Over USB the port is busy for `awaro` (expected): use the network, or Home Assistant.
+- Never together with R1 or R8 for the same box (duplicates).
 
 **R3 ThingsBoard**
 - Needs: Entities > Devices > **+ Add device** > Add new device > name > tick **Is gateway** > Add; then **Copy access token**.
@@ -142,6 +144,14 @@ New keys, or the same DevEUI added again, reset the session: the sensor must rej
 - Test: `awaro server <box>` says the server answers (`ns.ready` true in `/status`); gateway connected on the server.
 
 **R6 Matter (option in development)**: only boxes whose `GET /lns/api` has a `matter` object; otherwise not possible. From 3.7.0 the bridge is **off by default** (a box paired before 3.7.0 keeps it on): turning it on is a change (rule 5), saved now and applied at the next restart: `/lns` → Integrations → tick **Matter (in development)** (Matter (en développement)), then restart; or `awaro lns <box> matter on` and, with OK, `awaro reboot <box> --yes`. Pairing (guided): `/lns` → Integrations → **Pairing / QR** → controller app (Apple Home, Google Home, Home Assistant…), phone on the box's Wi-Fi → Add accessory → scan the QR or type the code shown (never in the chat); not CSA-certified: "Add anyway". At most **14 sensors** are exposed (`matter.epmax`): temperature, humidity, pressure, illuminance, CO2, battery. Test: `matter.enabled`, `matter.up`, `matter.fabrics` ≥ 1, `matter.eps`; the CLI masks the pairing code. An agent cannot pair.
+
+**R8 USB to MQTT: the lorawan2mqtt bridge (early preview)**: for Domoticz, Node-RED and other tools on the machine the box is plugged into. For Home Assistant prefer R2.
+- How: firmware 3.4.0+ streams decoded frames on USB (`@LNS` lines, on by default in local mode); the lorawan2mqtt bridge (0.0.3+, or `awaro bridge`) turns them into MQTT discovery entities (devices by "Awaro (lorawan2mqtt)", topic `lorawan2mqtt/<DevEUI or DevAddr>/state`). Checked on a bench from the box to the broker, not yet up to the entities: say so.
+- Where: a systemd service on the machine the box is plugged into (https://github.com/lorawan2mqtt/lorawan2mqtt/tree/main/service). Home Assistant OS: an app (formerly add-on; add the repository https://github.com/lorawan2mqtt/lorawan2mqtt to the app store); it has not run on Home Assistant OS yet: say so.
+- Versions: bridge older than 0.0.3, or `awaro` older than 0.3.0, restart the box each time they open its port on Linux: never use them on USB.
+- Port: `/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_<MAC>-if00` (stable). One program at a time: the running bridge locks it. Do not stop it: with firmware 3.7.0+ talk to the box **through the bridge** (`awaro … mqtt://[user@]broker[:port]`, section 12).
+- Sensors are declared on the box: by the page (Wi-Fi, or its access point from a phone), through the bridge, or over USB with the bridge stopped (`sys.usbapi` = 1).
+- Broker password: file (`--mqtt-pass-file`) or `LORAWAN2MQTT_MQTT_PASS`, never `--mqtt-pass` (visible in the process list). Each step with OK. Never R8 with R1 or R2 for the same sensors (duplicates).
 
 ## 8. Decoders
 
@@ -181,7 +191,9 @@ New keys, or the same DevEUI added again, reset the session: the sensor must rej
 | "Install blocked" | Unblock, reboot |
 | Box seems stuck | restarts itself within 30 min; button 1 s; replug |
 | No USB port | data cable (many only charge), no hub, replug, wait 20 s |
-| USB port busy | the bridge (service or add-on), `awaro log`, a serial monitor holds it → go through the bridge (`mqtt://…`, section 12), use the network, or stop that program |
+| USB port busy | the Awaro integration of Home Assistant, the bridge (service or app), `awaro log`, a serial monitor holds it → bridge: go through it (`mqtt://…`, section 12); otherwise use the network, or stop that program (with OK) |
+| Home Assistant repair "USB port held by another program" | the bridge holds it → with OK, `sudo systemctl disable --now lorawan2mqtt` or stop its app |
+| Home Assistant repair "measurements read every 30 s" | the box cannot push to Home Assistant → HA Settings > System > Network > Local network = `http://<HA IP>:8123` (plain http, an IP), reload the integration; `no_slot`: the box has 5 integrations already, remove one (with OK) |
 | 4G key stuck (Awaro Pro with 4G) | the box's button does not restart the key (it stays powered) → unplug the box's power supply, then plug it back |
 | Matter shows fewer sensors than declared | the Matter bridge exposes 14 sensors at most (`matter.epmax`) |
 | Box restarts each time a program opens USB (Linux) | `awaro` older than 0.3.0 or bridge older than 0.0.3 → upgrade, or use the network |
@@ -190,12 +202,13 @@ New keys, or the same DevEUI added again, reset the session: the sensor must rej
 
 ## 12. For agents: look around first
 
-- Network: `awaro find --no-usb --json` (0.3.0+; with 0.2.x plain `awaro find`) scans the local /24; an Awaro answers `GET /status` with `sys.fw`, `sys.hw`. mDNS `awaro-XXXXXX.local`, `_http._tcp` port 80. `401` = web password: the user sets `AWARO_AUTH=user:pass` (or `-a`).
+- Start with `awaro find --json` (0.3.0+): the local network and the USB ports of this computer. A box found on USB answering with `sys.usbapi` = 1 can be driven over USB.
+- Network: `awaro find --no-usb --json` (with 0.2.x plain `awaro find`) scans the local /24; an Awaro answers `GET /status` with `sys.fw`, `sys.hw`. mDNS `awaro-XXXXXX.local`, `_http._tcp` port 80. `401` = web password: the user sets `AWARO_AUTH=user:pass` (or `-a`).
 - USB (CLI 0.3.0+): `awaro find --no-net --json` writes only to ESP32 native USB ports (Awaro Pro and LT, **303A:1001**); CH340, CP210x and others are listed "not probed" (Zigbee and Z-Wave sticks use these chips): never use `--probe-all` on a machine with such a stick; name one port with `--port` only if the user confirms it is the box. Linux `/dev/ttyACM0`, stable `/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_<MAC>-if00`; macOS `/dev/cu.usbmodem*`; Windows "USB Serial Device (COMx)". Older Awaro: CH340/CP210x, `/dev/ttyUSB0`. The USB serial number is the MAC address, ending with XXXXXX.
 - A port answering with the USB API has `sys.usbapi` = 1; exit code 5 = firmware without it (read its stream only, or use the network). Never open a port another program holds.
 - **Through the bridge**: when a lorawan2mqtt bridge (0.0.3+) holds the port, give the box as `mqtt://[user@]broker[:port]` (password in `AWARO_MQTT_PASS` or the file named by `AWARO_MQTT_PASS_FILE`, set by the user): the command goes through the broker, the bridge keeps the port and the frames. It needs firmware 3.7.0+ on the box. The retained topic `lorawan2mqtt/bridge/info` gives the bridge version, its relay mode and the box (`usbapi`, firmware, sensors). Relay `lns` (default): the LoRaWAN server and reading; `all`: also settings, reboot, firmware; `off`: nothing (bridge answer `403`). Changing the relay mode changes the user's bridge setup: ask first.
 - Home Assistant: `homeassistant.local:8123` (Home Assistant OS default) or port 8123 on the /24; broker: TCP 1883. Never guess logins.
-- On the HA machine itself? `SUPERVISOR_TOKEN` set or the `ha` command (Home Assistant OS, Supervised), `/config/configuration.yaml`, a `homeassistant` Docker container (Container), `systemctl status lorawan2mqtt` (bridge service already running?). The box reaches the broker over the network: give it the LAN IP, never `127.0.0.1`.
+- On the HA machine itself? `SUPERVISOR_TOKEN` set or the `ha` command (Home Assistant OS, Supervised), `/config/configuration.yaml`, a `homeassistant` Docker container (Container), `systemctl status lorawan2mqtt` (bridge service already running?), `custom_components/awaro` in the configuration folder (Awaro integration installed; on the box, an integration named **Home Assistant** of type HTTP). The box reaches the broker over the network: give it the LAN IP, never `127.0.0.1`.
 
 ## 13. The `awaro` CLI
 
@@ -232,6 +245,6 @@ awaro log --port P [--json] [--count N]    awaro bridge --port P --mqtt-host H [
 - With curl, read secrets from the file the user filled instead of typing them: `curl -G http://<box>/lns/api --data-urlencode action=add_otaa --data-urlencode deveui=<…> --data-urlencode "appkey=$(tr -d '\r\n' < appkey.txt)" --data-urlencode name=<…>` (the file is read, never shown).
 - URL-encode values. Limits count the **encoded** value, a longer one is cut without error: name 23, `id` 19 for `del` and `set_*`, `hurl` 129, `huser` 39, `hpass` 63. A query string over 899 characters after `?` is ignored.
 - `POST /resp`: an absent key is unchanged. Since 3.6.6: `wifi_pswd` empty + same `wifi_ssid` keeps the password, + another SSID = open network; `wifi_pswd_clear=1` erases it; `wifi_ssid2=` empty removes the backup network; `wifi_ssid=&cfg_loaded=1` forgets the main one (3.6.9+).
-- **USB API** (`sys.usbapi` = 1, firmware 3.7.0+): send `api <id> GET /lns/api?pn=5` + CR, read the line containing `@API <id> <status> <json>`; one request at a time, line ≤ 1023 characters. Send raw only `A-Za-z0-9_.-~:/@!$()*,;?&=%+`, percent-encode the rest. Status 200, 400, 403 (not over USB), 404, 405, 414, 429 busy, 500, 503; after 500 or 503 read the state before repeating. Not over USB: exports, imports, `/auth_set`, `/wifi_test`, `/ns_test`, pages (keys go in, never out). No web password over USB. Open the port with DTR and RTS low (the CLI does). After `/resp`, `/reboot` or an install the port comes back, maybe renamed.
+- **USB API** (`sys.usbapi` = 1, firmware 3.7.0+): send `api <id> GET /lns/api?pn=5` + CR, read the line containing `@API <id> <status> <json>`; one request at a time, line ≤ 1023 characters. Send raw only `A-Za-z0-9_.-~:/@!$()*,;?&=%+`, percent-encode the rest. Status 200, 400, 403 (not over USB), 404, 405, 414, 429 busy, 500, 503; after 500 or 503 read the state before repeating. Not over USB: exports, imports, `/auth_set`, `/wifi_test`, `/ns_test`, pages (keys go in, never out). No web password over USB. Open the port with DTR and RTS low (the CLI does). After `/resp`, `/reboot` or an install the box restarts: on an Awaro LT the port stays (same name; silence, then the start-up lines; `sys.uptime` starts again from 0); on other boards it may disappear and come back renamed.
 - **USB stream** (3.4.0+): `@LNS {"type":"up"|"join","ts","deveui","name","group","addr","fport","fcnt","len","data","rssi","snr","sf","fields":{"temp":{"v":21.5,"u":"°C","c":"temperature"}}}`. Find `@LNS ` anywhere in a line; skip other lines.
 - **Versions**: 3.4.0 USB `fields`; 3.5.7 immediate downlinks, `ack`; 3.5.10 RX2 answers to far sensors; 3.6.4 long tables, `+add`; 3.6.5 `addrc`, `hkrc`; 3.6.6 Wi-Fi password rules; 3.6.9 forget the main network; 3.6.10 button timings; 3.7.0 USB API, more verdicts, `conn`, ABP identity by DevAddr, full backup import, AI button in the pages, Matter off by default (option in development, `lns_matter` in the configuration backup).

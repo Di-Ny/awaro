@@ -1,11 +1,11 @@
 ---
 name: awaro
-description: Install, configure and troubleshoot an Awaro LoRaWAN gateway (made by FURGO, built-in LoRaWAN network server) with the `awaro` command-line tool. Covers finding the box on the network or USB, its Wi-Fi, declaring LoRaWAN sensors from their label or QR code (DevEUI, JoinEUI, AppKey), choosing or writing a payload decoder, connecting it to Home Assistant (MQTT discovery or USB dongle), Domoticz, ThingsBoard, an MQTT broker, Node-RED, a webhook, TTN or ChirpStack (Matter as an option in development), downlinks, backups, firmware updates, and a sensor that shows nothing. Use it whenever the user mentions Awaro, a box named awaro-XXXXXX, a FURGO gateway or the `awaro` CLI, or wants to add a LoRaWAN sensor (Dragino, Milesight, Elsys, SenseCAP…) to a gateway on their own network, even if they do not name the product.
+description: Install, configure and troubleshoot an Awaro LoRaWAN gateway (made by FURGO, built-in LoRaWAN network server) with the `awaro` command-line tool. Covers finding the box on the network or USB, its Wi-Fi, declaring LoRaWAN sensors from their label or QR code (DevEUI, JoinEUI, AppKey), choosing or writing a payload decoder, connecting it to Home Assistant (the Awaro integration, by USB or network, or MQTT discovery), Domoticz, ThingsBoard, an MQTT broker, Node-RED, a webhook, TTN or ChirpStack (Matter as an option in development), downlinks, backups, firmware updates, and a sensor that shows nothing. Use it whenever the user mentions Awaro, a box named awaro-XXXXXX, a FURGO gateway or the `awaro` CLI, or wants to add a LoRaWAN sensor (Dragino, Milesight, Elsys, SenseCAP…) to a gateway on their own network, even if they do not name the product.
 license: MIT
 compatibility: Needs a shell, Python 3.9+ with pip (awaro CLI 0.3.0+), and the local network of the box or a USB cable to it. USB control needs box firmware 3.7.0+ (sys.usbapi = 1).
 metadata:
   author: FURGO
-  version: "1.2"
+  version: "1.3"
   firmware: "3.6.x and 3.7.0"
   cli: "awaro 0.3.0, lorawan2mqtt 0.0.3"
 ---
@@ -26,7 +26,7 @@ before it writes, asks before it changes, and checks after it acts.
 
 - `references/ai.md`: the full guide for assistants. Section 0 rules, 2 route choice,
   3 first start and Wi-Fi, 4 LEDs and buttons, 5 web pages, 6 declaring a sensor,
-  7 routes R1-R7 with exact steps and tests, 8 decoders and decode tables,
+  8 routes R1-R8 with exact steps and tests, 8 decoders and decode tables,
   9 downlinks, 10 backups, firmware, starting over, 11 troubleshooting, 12 discovery,
   13 CLI cheat sheet, 14 API in brief. Read the section you need before acting.
 - `references/api-reference.md`: every HTTP route, parameter, verdict and limit, the USB
@@ -43,15 +43,16 @@ before it writes, asks before it changes, and checks after it acts.
 ```bash
 pip install -U awaro          # ask first: it installs software
 awaro --version               # 0.3.0+ for this skill; older: references/ai.md section 13
-awaro find --no-usb --json    # boxes on the local /24
+awaro find --json             # boxes on the local /24 and on this computer's USB ports
 awaro status <box> --json     # sys.fw, sys.usbapi, sys.product, net, lns.mode
 awaro lns <box> --json        # sensors, integrations (state, conn), decoders, last packets
 ```
 
-- USB: `awaro find --no-net --json` writes only to ESP32 native USB ports (Awaro Pro
-  and LT); CH340 and CP210x ports are listed "not probed" because Zigbee and Z-Wave
-  sticks use the same chips. Never pass `--probe-all` on such a machine. The USB API is
-  there when `sys.usbapi` is 1 (exit code 5 otherwise): then use the network.
+- USB: the box may be plugged into this computer. `awaro find` writes only to ESP32
+  native USB ports (Awaro Pro and LT); CH340 and CP210x ports are listed "not probed"
+  because Zigbee and Z-Wave sticks use the same chips. Never pass `--probe-all` on such
+  a machine. The USB API is there when `sys.usbapi` is 1 (exit code 5 otherwise): then
+  use the network. How USB works: `references/api-reference.md` section 9.
 - Is the lorawan2mqtt bridge already holding the port (`systemctl status lorawan2mqtt`,
   or the add-on)? Do not stop it: give the box as `mqtt://[user@]broker[:port]`
   (bridge 0.0.3+, box firmware 3.7.0+; the user puts the broker password in
@@ -61,7 +62,9 @@ awaro lns <box> --json        # sensors, integrations (state, conn), decoders, l
   `all`, a change to the user's bridge setup: ask first. Or use the network.
 - Home Assistant: `homeassistant.local:8123`, broker on TCP 1883. On the HA machine:
   `SUPERVISOR_TOKEN` or the `ha` command (Home Assistant OS), a `homeassistant`
-  container (Container), `/config/configuration.yaml`.
+  container (Container), `/config/configuration.yaml`. `custom_components/awaro` there
+  means the Awaro integration is installed: if it holds the box's USB port, the port
+  is busy for `awaro` (expected): use the network.
 - Exit code 4 = web password: ask the user to set `AWARO_AUTH=user:pass` themselves.
 
 ### 2. Ask, then recommend one route
@@ -73,10 +76,11 @@ section 2, in one sentence:
 
 | Destination | Route |
 |---|---|
-| Home Assistant, box on Wi-Fi (default) | R1 `hook add ha` |
-| Home Assistant, box only on USB | R2 bridge 0.0.3+ (early preview; service on HA Container/Core) |
+| Home Assistant on the machine the box is plugged into | R2 Awaro integration (recommended): HACS custom repository `https://github.com/Di-Ny/awaro-homeassistant`, set up by the user in Home Assistant; only one program holds the USB port |
+| Home Assistant, box on Wi-Fi | R1 `hook add ha` (proven), or R2 over the network (no broker) |
 | ThingsBoard | R3 `hook add tbgw` |
 | MQTT, Node-RED, Jeedom | R4 `hook add mqtt` |
+| Domoticz, Node-RED or another tool, box on USB | R8 lorawan2mqtt bridge 0.0.3+ (early preview) |
 | Web service | R5 `hook add webhook` |
 | TTN, ChirpStack | R7 `server --host` + `mode forward` |
 | Apple Home, Google Home | R6 Matter: an option in development, off by default from 3.7.0 (`lns matter on`, then a restart); 14 sensors at most. Offer R1 first |
@@ -136,7 +140,8 @@ the user can check it works, and what you could not verify.
   an integration or a decode table (`rm`, `clear`, `hook rm`, `hook clear`,
   `table rm`), Wi-Fi changes (`wifi`), mode, relay or external server changes
   (`mode`, `relay`, `server`), `reboot`, `restore`, firmware `update --install`,
-  downlinks (they act on real devices), stopping the bridge. Offer `awaro backup <box>`
+  downlinks (they act on real devices), stopping the bridge or another program that
+  holds the USB port. Offer `awaro backup <box>`
   before anything that erases, and say what will be lost. Pass `--yes` only after
   that OK.
 - USB needs `sys.usbapi` = 1, `awaro` 0.3.0+ and the bridge 0.0.3+: older tools restart
@@ -159,8 +164,9 @@ the user can check it works, and what you could not verify.
   about supervision.
 - Re-adding a sensor with the same DevEUI resets its session: it must join again.
 - Limits count the URL-encoded value and longer values are cut silently: names 23.
-- Over USB, `wifi`, `reboot` and `update --install` restart the box; the CLI finds the
-  port again by its USB serial number. `backup` and `restore` need the network.
+- Over USB, `wifi`, `reboot` and `update --install` restart the box. On an Awaro LT the
+  port stays (silence, then `sys.uptime` from 0); elsewhere it may come back under
+  another name: the CLI finds it again by its USB serial number. `backup` and `restore` need the network.
 - ABP sensors: from 3.7.0 they are named by their DevAddr in MQTT topics, Home
   Assistant, ThingsBoard and Matter (before: one shared `0000000000000000`).
 - Integration status texts (`smsg`) and decoder test errors are in French:
