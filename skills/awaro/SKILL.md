@@ -1,7 +1,7 @@
 ---
 name: awaro
 description: Install, configure and troubleshoot an Awaro LoRaWAN gateway (made by FURGO, built-in LoRaWAN network server) with the `awaro` command-line tool. Covers finding the box on the network or USB, its Wi-Fi, declaring LoRaWAN sensors from their label or QR code (DevEUI, JoinEUI, AppKey), choosing or writing a payload decoder, connecting it to Home Assistant (MQTT discovery or USB dongle), Domoticz, ThingsBoard, an MQTT broker, Node-RED, a webhook, TTN or ChirpStack (Matter as an option in development), downlinks, backups, firmware updates, and a sensor that shows nothing. Use it whenever the user mentions Awaro, a box named awaro-XXXXXX, a FURGO gateway or the `awaro` CLI, or wants to add a LoRaWAN sensor (Dragino, Milesight, Elsys, SenseCAP…) to a gateway on their own network, even if they do not name the product.
-license: CC-BY-NC-SA-4.0
+license: MIT
 compatibility: Needs a shell, Python 3.9+ with pip (awaro CLI 0.3.0+), and the local network of the box or a USB cable to it. USB control needs box firmware 3.7.0+ (sys.usbapi = 1).
 metadata:
   author: FURGO

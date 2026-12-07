@@ -29,7 +29,7 @@ send a downlink, back up, update.
 - A shorter guide written for AI assistants, with the safety rules and the
   installation routes, is at [`ai.md`](../../ai.md) (also <https://awaro.fr/ai.md>).
 
-License: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+License: [MIT](../../LICENSE.md).
 
 ## Contents
 

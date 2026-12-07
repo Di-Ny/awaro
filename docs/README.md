@@ -1,6 +1,6 @@
 # Documentation
 
-Licence : [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Licence : [MIT](../LICENSE.md).
 
 La documentation Awaro est rangée en trois familles, reconnaissables au début
 du nom de fichier :

@@ -11,24 +11,23 @@ or ThingsBoard — no external server, no cloud required.
 
 ## What's in this repository
 
-| Directory | Content | License |
-|---|---|---|
-| [`hardware/`](hardware/) | Schematics (PDF), board images, 3D envelope (STEP) for enclosure integration, mounting / drilling template | CC BY-NC-SA 4.0 |
-| [`docs/`](docs/) | User documentation | CC BY-NC-SA 4.0 |
-| [`examples/`](examples/) | Integration examples: MQTT / webhook payloads, Home Assistant, Node-RED | MIT |
-| [`CHANGELOG.md`](CHANGELOG.md) | Firmware release notes | — |
-| [`ROADMAP.md`](ROADMAP.md) | Upcoming features being worked on (Matter, persistent packet log…) | — |
+| Path | Content |
+|---|---|
+| [`docs/`](docs/) | User documentation (tutorials, support sheets) and the [API reference](docs/en/api-reference.md) |
+| [`pypi/`](pypi/) | The `awaro` command-line tool and Python library ([PyPI](https://pypi.org/project/awaro/)) |
+| [`ai.md`](ai.md), [`skills/`](skills/), [`prompts/`](prompts/) | Reference, skill and prompts for AI assistants that set up a gateway |
+| [`examples/`](examples/) | Integration examples |
+| [`CHANGELOG.md`](CHANGELOG.md) | Firmware release notes |
+| [`ROADMAP.md`](ROADMAP.md) | Upcoming features being worked on |
 
 The gateway **firmware is proprietary** and not part of this repository.
 Payload decoders are shared through the open
-[lorawan2mqtt codec database](https://github.com/Di-Ny/lorawan2mqtt) (MIT) — codecs
+[lorawan2mqtt codec database](https://github.com/lorawan2mqtt/lorawan2mqtt) (MIT): codecs
 import directly into the gateway's web interface, and contributions benefit every user.
 
-## Licenses
+## License
 
-- **Hardware plans & documentation** — [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/):
-  share and adapt with attribution, **non-commercial use only**, derivatives under the
-  same license. For commercial licensing, contact us via [awaro.fr](https://awaro.fr).
-- **Examples** — [MIT](examples/LICENSE): use them anywhere, including commercially.
-- **Awaro** name, logo and mascot are trademarks and are **not** covered by any of the
-  licenses above.
+Everything in this repository is under the [MIT license](LICENSE.md): use it anywhere,
+including commercially, as long as the copyright notice is kept.
+The **Awaro** name, logo and mascot are not covered by the license: see
+[TRADEMARKS.md](TRADEMARKS.md).

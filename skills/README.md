@@ -35,5 +35,4 @@ so that the skill works once copied on its own. After editing a source, run
 `python tools/sync_ai.py`: it refreshes these copies and the `ai.md` of the awaro.fr
 site, then fails if any copy still differs (`--check` compares without copying).
 
-License: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), like the
-documentation.
+License: [MIT](../LICENSE.md), like the rest of this repository.

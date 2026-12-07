@@ -1,15 +1,21 @@
-# Licenses
+MIT License
 
-This repository mixes content under two licenses — see the table in
-[README.md](README.md):
+Copyright (c) 2026 Nicolas Dauy
 
-- **`hardware/` and `docs/`** — [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode):
-  attribution required, **non-commercial use only**, derivatives under the same
-  license. Commercial licensing available on request via [awaro.fr](https://awaro.fr).
-- **`examples/`** — [MIT](examples/LICENSE).
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-The gateway firmware is proprietary and is not part of this repository.
-The **Awaro** name, logo and mascot are trademarks of their owner and are not
-licensed under any of the above.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-© 2026 Nicolas Dauy (Awaro / Furgo)
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
