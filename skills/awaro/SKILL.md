@@ -32,7 +32,7 @@ before it writes, asks before it changes, and checks after it acts.
 - `references/api-reference.md`: every HTTP route, parameter, verdict and limit, the USB
   API and the integration payloads. Read it for raw HTTP calls, a refused action, or a
   field you do not know.
-- Newer copies online: <https://github.com/Di-Ny/awaro/blob/main/ai.md> and
+- Newer copies online: <https://github.com/Di-Ny/awaro/blob/main/ai.md> (backup: <https://awaro.fr/ai.md>) and
   <https://github.com/Di-Ny/awaro/blob/main/docs/en/api-reference.md>. If they differ
   from the bundled files, follow the online ones.
 

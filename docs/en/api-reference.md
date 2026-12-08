@@ -27,7 +27,7 @@ send a downlink, back up, update.
   lorawan2mqtt bridge 0.0.3 or later: on Linux, older versions restart the box each
   time they open its port.
 - A shorter guide written for AI assistants, with the safety rules and the
-  installation routes, is at [`ai.md`](../../ai.md) (online: <https://github.com/Di-Ny/awaro/blob/main/ai.md>).
+  installation routes, is at [`ai.md`](../../ai.md) (online: <https://github.com/Di-Ny/awaro/blob/main/ai.md>, backup: <https://awaro.fr/ai.md>).
 
 License: [MIT](../../LICENSE.md).
 

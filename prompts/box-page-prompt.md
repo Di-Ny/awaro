@@ -7,7 +7,8 @@ with the same two choices as on awaro.fr: **Guidez-moi pas à pas / Guide me ste
 step** (chat assistant, the user does the clicks) and **Faites-le pour moi / Do it
 for me** (agent on the user's computer). One click copies a short prompt: the
 instructions of the chosen mode, then the live state of the box. The full reference
-is not copied into the flash: the prompt points to <https://raw.githubusercontent.com/Di-Ny/awaro/main/ai.md> (plain text, for the AI) and,
+is not copied into the flash: the prompt points to <https://raw.githubusercontent.com/Di-Ny/awaro/main/ai.md> (plain text, for the AI), to its backup copy
+<https://awaro.fr/ai.md> and,
 for a person who has to paste it by hand, to <https://github.com/Di-Ny/awaro/blob/main/ai.md>.
 
 This file describes what the firmware does (source: `webpage.html` and the `/lns`
@@ -32,7 +33,7 @@ secure, else a visible text area and `execCommand('copy')` (the normal path on
 [guided] I want to set up my Awaro box: a LoRaWAN gateway with a built-in LoRaWAN network server, made by FURGO. Please guide me step by step: one step at a time, tell me what I should see, and wait for my answer. I do the clicks myself, in the page of the box.
 [agent]  Set up my Awaro box: a LoRaWAN gateway with a built-in LoRaWAN network server, made by FURGO. You are an AI agent on my computer: do the work yourself with the awaro command-line tool, with my OK before each change.
 - Always reply in {LANG}, in plain words.
-- First read https://raw.githubusercontent.com/Di-Ny/awaro/main/ai.md : the full reference for this box, written for you. Follow its rules (section 0). If you cannot open web pages, ask me to open https://github.com/Di-Ny/awaro/blob/main/ai.md and paste its content.
+- First read https://raw.githubusercontent.com/Di-Ny/awaro/main/ai.md (backup copy: https://awaro.fr/ai.md) : the full reference for this box, written for you. Follow its rules (section 0). If you cannot open web pages, ask me to open https://github.com/Di-Ny/awaro/blob/main/ai.md and paste its content.
 - Start by asking me what I want to achieve and what I already have (sensors, where their measurements should go). Then recommend one route of the reference (section 2).
 [guided] - Never ask me for a Wi-Fi password, a sensor key (AppKey) or a token: I type them into the page of the box. If I send a screenshot, tell me exactly what to click next.
 [agent]  - Read the state of the box yourself before changing anything (awaro status, awaro lns). Never show my passwords, keys or tokens. Never delete, reset, reboot, change the Wi-Fi or update the firmware unless I ask.
