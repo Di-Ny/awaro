@@ -3,6 +3,12 @@
 Gateway firmware — user-facing changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The firmware itself is proprietary; this file documents what each update brings.
 
+## [3.7.1]
+
+- Dragino CO2-LE sensors: pressure and temperature are now correct.
+- Dragino AQS02-L sensors: the measured gas is carbon monoxide; it is published as co instead of co2, and Home Assistant classes it as such; if you had an AQS02-L, update the automations and dashboards that read co2.
+- Other ppm measurements (NH3, H2S, VOC) are no longer presented as CO2, neither to Home Assistant nor in Matter.
+
 ## [3.7.0]
 
 - USB API (Awaro Pro and Awaro LT): a program plugged into the USB port drives the gateway as it would over the network (declare a sensor, choose a decoder, read the latest frames, send a downlink, add an integration, read the status, set up Wi-Fi), with machine-readable answers and no Wi-Fi to configure; the gateway status announces it.
