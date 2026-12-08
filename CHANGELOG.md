@@ -3,6 +3,25 @@
 Gateway firmware — user-facing changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The firmware itself is proprietary; this file documents what each update brings.
 
+## [3.7.0]
+
+- USB API (Awaro Pro and Awaro LT): a program plugged into the USB port drives the gateway as it would over the network (declare a sensor, choose a decoder, read the latest frames, send a downlink, add an integration, read the status, set up Wi-Fi), with machine-readable answers and no Wi-Fi to configure; the gateway status announces it.
+- Gateway pages: an AI button, at the bottom right, copies a prompt with the gateway state to hand the setup over to an AI assistant, step by step or letting it do the work; the AI agent also looks for the gateway on the USB port of the computer it runs on.
+- Security: if checking the page password fails, access is now denied instead of granted.
+- ABP sensors: each one now has its own identity, its DevAddr, in MQTT topics, Home Assistant, ThingsBoard and Matter, instead of a shared 0000000000000000 identifier that merged them into a single device; automations reading that shared topic need updating.
+- Matter becomes an option in development, off by default: it is turned on in the Integrations panel of the LoRaWAN server page and takes effect when the gateway restarts; a gateway already paired keeps it on.
+- In Matter, Dragino door sensors no longer show inverted and more door, leak and presence sensors appear, 14 at most.
+- With a ThingsBoard integration, a gateway with Matter also reports whether Matter is on, how many controllers are paired and how many sensors are exposed.
+- LoRaWAN server backup: import accepts any backup exported by the same gateway (beyond about 25 sensors it failed) and is much faster; a backup that is too large or unreadable is reported as such, on this page as on the configuration page.
+- Gateways with up to 128 sensors: beyond 16 sensors, Home Assistant and ThingsBoard no longer receive a sensor's full announcement with every frame; adding a sensor is faster; when an integration answers slowly, the gateway keeps more frames waiting instead of losing them.
+- Frame history: the gateway refuses a new history rather than running out of memory (with 1000 frames per sensor, about 80 sensors at most on an Awaro LT with 8 MB of memory).
+- Data sent to integrations and over USB stays valid when a decoded value is not a number.
+- A Wi-Fi name containing a quote no longer corrupts the gateway status or the network scan.
+- ThingsBoard: frames replayed after an outage no longer reset the dashboard frame counter to zero.
+- LoRaWAN server page: the downlink command example shows the real user name, or none when the page has no password.
+- Integrations: groups can be written AC as well as A,C; a value without any valid group is refused instead of sending every group.
+- API: actions on sensors and decoders return their result, the connection state of MQTT integrations is reported, and a mode change with an unknown value no longer does anything.
+
 ## [3.6.11]
 
 - Stability: large data exchanges no longer drop the gateway connection.
