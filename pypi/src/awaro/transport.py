@@ -223,9 +223,15 @@ def _port_with_serial(serial_number, old):
 def _port_error(port, e):
     text = str(e)
     low = text.lower()
-    if "lock" in low or "busy" in low or (os.name == "nt" and "access" in low):
-        # Linux: the lock of another awaro / lorawan2mqtt. Windows: "Access is
-        # denied" is what a port already open elsewhere answers.
+    # Windows has no dialout group: a COM port already open elsewhere answers
+    # "access denied", in the language of the system ("Accès refusé" on a
+    # French Windows), as PermissionError(13, ..., 5). Judge by the error, not
+    # the wording.
+    windows_in_use = os.name == "nt" and any(
+        w in low for w in ("permissionerror", "errno 13", "winerror 5", ", 5)",
+                           "access", "denied"))
+    if "lock" in low or "busy" in low or windows_in_use:
+        # Linux: the lock of another awaro / lorawan2mqtt (flock).
         return TransportError(
             "%s is in use by another program (lorawan2mqtt service or add-on, awaro "
             "log/bridge, a serial monitor): go through the lorawan2mqtt bridge "

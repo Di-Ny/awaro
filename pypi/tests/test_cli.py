@@ -252,3 +252,46 @@ def test_python_dash_m_awaro():
     p = subprocess.run([sys.executable, "-m", "awaro", "qr", "nope"], capture_output=True,
                        text=True, env=env)
     assert p.returncode == 2 and "QR code" in p.stderr
+
+
+@pytest.mark.parametrize("error", [BrokenPipeError(32, "Broken pipe"),
+                                   OSError(22, "Invalid argument")])   # Windows
+def test_reader_gone_ends_quietly(monkeypatch, capsys, error):
+    class Gone:
+        encoding = "utf-8"
+
+        def write(self, text):
+            raise error
+
+        def flush(self):
+            raise error
+
+        def fileno(self):
+            raise ValueError("no descriptor")
+
+        def isatty(self):
+            return False
+    monkeypatch.setattr("sys.stdout", Gone())
+    assert cli.main(["qr", "AABBCCDDEEFF0011"]) == 0
+    assert "Traceback" not in capsys.readouterr().err
+
+
+def test_other_os_errors_are_not_swallowed(monkeypatch):
+    monkeypatch.setattr(cli, "_main", lambda argv=None: (_ for _ in ()).throw(
+        OSError(22, "a real error")))
+    with pytest.raises(OSError):
+        cli.main([])
+
+
+def test_python_dash_m_with_the_pipe_closed():
+    import os
+    import pathlib
+    import subprocess
+    import sys
+    env = dict(os.environ, PYTHONPATH=str(pathlib.Path(__file__).parent.parent / "src"))
+    p = subprocess.Popen([sys.executable, "-m", "awaro", "lns", "--help"], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    p.stdout.close()
+    err = p.stderr.read().decode(errors="replace")
+    p.wait()
+    assert p.returncode == 0 and "Exception ignored" not in err

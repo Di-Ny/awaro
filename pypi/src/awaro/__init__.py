@@ -16,6 +16,6 @@ USB API on one connection, reconnection after a reboot or a replug),
 turns the stream, webhook and packet forms of a sensor frame into one shape.
 """
 
-__version__ = "0.4.0"
+__version__ = "0.4.2"
 
 from .cli import main  # noqa: F401,E402  (console-script entry point)

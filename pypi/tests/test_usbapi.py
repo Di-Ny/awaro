@@ -338,3 +338,18 @@ def test_reads_what_is_waiting_instead_of_fixed_blocks():
     ser = Port(FakeLns(), chunk=1 << 20)
     status, _ = usbapi.exchange(ser, "api 7 GET /status", "7", 2)
     assert status == 200 and 4096 not in Port.asked and max(Port.asked) > 1
+
+
+@pytest.mark.parametrize("text", [
+    "could not open port 'COM15': PermissionError(13, 'Accès refusé.', None, 5)",
+    "could not open port 'COM15': PermissionError(13, 'Zugriff verweigert', None, 5)",
+    "could not open port 'COM15': PermissionError(13, 'Access is denied.', None, 5)",
+])
+def test_windows_port_in_use_whatever_the_language(monkeypatch, text):
+    monkeypatch.setattr(transport.os, "name", "nt")
+
+    def opener(port, baud):
+        raise OSError(text)
+    with pytest.raises(TransportError) as e:
+        transport.SerialTransport("COM15", opener=opener).request("GET", "/status")
+    assert "in use by another program" in str(e.value) and "dialout" not in str(e.value)

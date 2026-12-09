@@ -32,6 +32,10 @@ password. Over USB the web password does not apply.
 For scripts and agents:
 
 - `--json` prints the raw JSON answer of the box (secrets masked).
+- Output is UTF-8 without BOM. Windows PowerShell 5.1 re-encodes it, adding a
+  BOM, when it passes it to another program or writes it with `>`: read such
+  output with a BOM-tolerant decoder (Python: `encoding="utf-8-sig"`), or call
+  `awaro` from `cmd.exe`, PowerShell 7 or a subprocess.
 - Exit codes: `0` ok, `1` refused by the box (the reason is on stderr), `2` usage,
   `3` box unreachable, `4` web password needed, `5` firmware too old.
 - Destructive commands (`rm`, `clear`, `hook clear`, `table rm`, `reboot`, `wifi`,
@@ -153,7 +157,7 @@ dependency. The full API is documented in the
 
 ## For programs (0.4.0)
 
-For a program that keeps a box connected (a Home Assistant integration is being built on these modules):
+For a program that keeps a box connected (the [Awaro integration for Home Assistant](https://github.com/Di-Ny/awaro-homeassistant) is built on these modules):
 
 ```python
 import asyncio

@@ -2217,7 +2217,40 @@ def build_parser():
     return ap
 
 
+def _stdout_gone():
+    """True when the reader of our output went away (`| head`, a closed
+    pipe): BrokenPipeError on Linux, OSError EINVAL or EPIPE on Windows."""
+    try:
+        sys.stdout.flush()
+        return False
+    except (BrokenPipeError, OSError):
+        return True
+
+
+def _silence_stdout():
+    """Point stdout at the null device, so the final flush at exit does not
+    fail (an "Exception ignored" message and exit code 120 otherwise)."""
+    try:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+    except (OSError, AttributeError, ValueError):
+        pass
+
+
 def main(argv=None):
+    try:
+        code = _main(argv)
+    except (BrokenPipeError, OSError) as e:
+        if not isinstance(e, BrokenPipeError) and not _stdout_gone():
+            raise
+        _silence_stdout()
+        return 0
+    if _stdout_gone():
+        _silence_stdout()
+    return code
+
+
+def _main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     _utf8_console()
     # 0.0.2 compatibility: `awaro --port ...` (no subcommand) = bridge.

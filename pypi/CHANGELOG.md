@@ -3,6 +3,18 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The gateway firmware
 has its own changelog at the root of this repository.
 
+## [0.4.2] - 2026-12-09
+
+Same code as 0.4.1; the tests in the source archive use fictitious identifiers only.
+
+## [0.4.1] - 2026-12-09
+
+### Fixed
+- Windows: a COM port already open elsewhere is reported as in use whatever the
+  language of the system (it gave the Linux dialout advice on a French Windows);
+  an output cut short (`| head`, closed pipe) ends quietly instead of exit code
+  120. README: PowerShell 5.1 adds a BOM to piped output.
+
 ## [0.4.0] - 2026-12-07
 
 Library for programs that keep a box connected (a Home Assistant integration is
